@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tic Tac Toe</title>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="game-header">
+        <p class="eyebrow">Classic game</p>
+        <h1>Tic <span>Tac</span> Toe</h1>
+      </header>
+
+      <section class="scoreboard" aria-label="Scoreboard">
+        <div class="score-card player-x active" id="score-x">
+          <span class="mark">X</span>
+          <div><small>Player 1</small><strong id="score-x-value">0</strong></div>
+        </div>
+        <button class="round-reset" id="reset-score" type="button" title="Reset score" aria-label="Reset score">&#8635;</button>
+        <div class="score-card player-o" id="score-o">
+          <span class="mark">O</span>
+          <div><small>Player 2</small><strong id="score-o-value">0</strong></div>
+        </div>
+      </section>
+
+      <p class="status" id="status" aria-live="polite">Player 1's turn</p>
+
+      <div class="board" id="board" role="grid" aria-label="Tic tac toe board">
+        <button class="cell" type="button" role="gridcell" data-index="0" aria-label="Top left"></button>
+        <button class="cell" type="button" role="gridcell" data-index="1" aria-label="Top center"></button>
+        <button class="cell" type="button" role="gridcell" data-index="2" aria-label="Top right"></button>
+        <button class="cell" type="button" role="gridcell" data-index="3" aria-label="Middle left"></button>
+        <button class="cell" type="button" role="gridcell" data-index="4" aria-label="Center"></button>
+        <button class="cell" type="button" role="gridcell" data-index="5" aria-label="Middle right"></button>
+        <button class="cell" type="button" role="gridcell" data-index="6" aria-label="Bottom left"></button>
+        <button class="cell" type="button" role="gridcell" data-index="7" aria-label="Bottom center"></button>
+        <button class="cell" type="button" role="gridcell" data-index="8" aria-label="Bottom right"></button>
+      </div>
+
+      <button class="new-game" id="new-game" type="button">New Game</button>
+    </main>
+
+    <style>
+      :root{--ink:#263238;--pink:#ef6f88;--blue:#5f9fd8;--cream:#fffaf4;--line:#d9d2c8}
+      *{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;color:var(--ink);background:radial-gradient(circle at 15% 20%,rgba(239,111,136,.12),transparent 22rem),radial-gradient(circle at 85% 78%,rgba(95,159,216,.13),transparent 24rem),var(--cream);font-family:"Trebuchet MS",sans-serif}.game-shell{width:min(92vw,430px);text-align:center}.game-header{margin-bottom:18px}.eyebrow{margin:0 0 2px;color:#9b968e;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase}h1{margin:0;font-size:clamp(2.2rem,10vw,3.5rem);line-height:1;letter-spacing:-.04em}h1 span{color:var(--pink)}.scoreboard{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:10px;margin-bottom:12px}.score-card{display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;border:2px solid transparent;border-radius:16px;background:rgba(255,255,255,.72);opacity:.72}.score-card.active{opacity:1;transform:translateY(-2px);box-shadow:0 8px 20px rgba(58,55,48,.08)}.player-x.active{border-color:rgba(239,111,136,.35)}.player-o.active{border-color:rgba(95,159,216,.35)}.score-card .mark{font-size:2rem;font-weight:700}.player-x .mark{color:var(--pink)}.player-o .mark{color:var(--blue)}.score-card small,.score-card strong{display:block;text-align:left}.score-card small{color:#938d84;font-size:.72rem}.score-card strong{font-size:1.35rem}.round-reset{width:44px;height:44px;border:0;border-radius:50%;color:#aaa49a;background:#eee9e1;font-size:1.35rem;cursor:pointer}.status{min-height:24px;margin:4px 0 12px;color:#777168;font-weight:600}.board{display:grid;grid-template-columns:repeat(3,1fr);aspect-ratio:1;width:100%;overflow:hidden;border:3px solid var(--ink);border-radius:24px;background:#fff;box-shadow:0 18px 45px rgba(61,56,47,.12)}.cell{display:grid;place-items:center;border:0;border-right:2px solid var(--line);border-bottom:2px solid var(--line);background:#fff;font-family:inherit;font-size:clamp(4rem,17vw,6.3rem);font-weight:700;line-height:1;cursor:pointer}.cell:nth-child(3n){border-right:0}.cell:nth-child(n+7){border-bottom:0}.cell:not(.x):not(.o):hover{background:#f8f5ef}.cell.x{color:var(--pink)}.cell.o{color:var(--blue)}.cell.winner{background:#fff1b9}.new-game{min-width:150px;margin-top:18px;padding:12px 24px;border:0;border-radius:999px;color:#fff;background:var(--ink);font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer}
+    </style>
+
+    <script>
+      const cells=[...document.querySelectorAll(".cell")],statusText=document.getElementById("status"),newGameButton=document.getElementById("new-game"),resetScoreButton=document.getElementById("reset-score"),scoreXText=document.getElementById("score-x-value"),scoreOText=document.getElementById("score-o-value"),scoreX=document.getElementById("score-x"),scoreO=document.getElementById("score-o");
+      const winningLines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      let board=Array(9).fill(""),currentPlayer="X",gameActive=true,scores={X:0,O:0};
+      function getWinner(){for(const line of winningLines){const[a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[a]===board[c])return{mark:board[a],line}}return null}
+      function updateTurn(){const n=currentPlayer==="X"?"1":"2";statusText.textContent=`Player ${n}'s turn`;scoreX.classList.toggle("active",currentPlayer==="X");scoreO.classList.toggle("active",currentPlayer==="O")}
+      function finishRound(winner){gameActive=false;if(winner){scores[winner.mark]+=1;scoreXText.textContent=scores.X;scoreOText.textContent=scores.O;statusText.textContent=`Player ${winner.mark==="X"?"1":"2"} wins!`;winner.line.forEach(i=>cells[i].classList.add("winner"))}else statusText.textContent="It's a draw!";scoreX.classList.remove("active");scoreO.classList.remove("active")}
+      function play(index){if(!gameActive||board[index])return;board[index]=currentPlayer;const cell=cells[index];cell.textContent=currentPlayer;cell.classList.add(currentPlayer.toLowerCase());const winner=getWinner();if(winner)finishRound(winner);else if(board.every(Boolean))finishRound(null);else{currentPlayer=currentPlayer==="X"?"O":"X";updateTurn()}}
+      function startRound(){board=Array(9).fill("");currentPlayer="X";gameActive=true;cells.forEach(cell=>{cell.textContent="";cell.className="cell"});updateTurn()}
+      cells.forEach(cell=>cell.addEventListener("click",()=>play(Number(cell.dataset.index))));
+      newGameButton.addEventListener("click",startRound);
+      resetScoreButton.addEventListener("click",()=>{scores={X:0,O:0};scoreXText.textContent="0";scoreOText.textContent="0";startRound()});
+    </script>
+  </body>
+</html>
